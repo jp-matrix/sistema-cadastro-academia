@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro de Alunos — Painel da Academia</title>
+  <meta name="description" content="Sistema administrativo de cadastro de alunos e controle de matrículas da academia.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css?v=13">
+</head>
+<body>
+  <!-- Notificação Flutuante (Toast no canto superior direito da tela) -->
+  <div id="mensagem" class="mensagem" role="status" aria-live="polite" hidden></div>
+
+  <!-- TELA DE LOGIN DO ADMINISTRADOR -->
+  <section id="tela-login" class="tela-login" aria-labelledby="auth-titulo">
+    <div class="cartao-login">
+      <div class="login-topo">
+        <div class="logo-icone logo-icone--central" aria-hidden="true">
+          <img src="./img/icone-pessoa.png" alt="">
+        </div>
+        <h1 id="auth-titulo" class="login-titulo">Acesso à Academia</h1>
+        <p id="auth-subtitulo" class="login-subtitulo">Painel administrativo de alunos e matrículas</p>
+      </div>
+
+      <div id="login-feedback" class="mensagem" role="alert" hidden></div>
+
+      <!-- Formulário de Login -->
+      <form id="form-login" class="form-auth" novalidate>
+        <div class="campo">
+          <label for="login-usuario">Usuário Administrador</label>
+          <div class="input-com-icone">
+            <input
+              type="text"
+              id="login-usuario"
+              placeholder="administrador"
+              autocomplete="username"
+              required
+            >
+            <span class="icone-campo" aria-hidden="true">👤</span>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="login-senha">Senha</label>
+          <div class="input-com-icone">
+            <input
+              type="password"
+              id="login-senha"
+              placeholder="••••"
+              autocomplete="current-password"
+              required
+            >
+            <span class="icone-campo" aria-hidden="true">🔒</span>
+          </div>
+        </div>
+
+        <div class="opcoes-login">
+          <label class="checkbox-lembrar">
+            <input type="checkbox" id="lembrar-acesso" checked>
+            <span>Lembrar sessão</span>
+          </label>
+        </div>
+
+        <button type="submit" class="botao-primario botao-largo">Entrar no Painel</button>
+      </form>
+
+      <div class="aviso-didatico">
+        <strong>Ambiente didático:</strong> utilize apenas dados fictícios para alunos e matrículas.
+        <br>Acesso: <code>administrador</code> • Senha: <code>1234</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAINEL PRINCIPAL DE CADASTROS (Exibido após o login) -->
+  <div id="sistema-principal" class="moldura-vidro" hidden>
+    <header class="topo">
+      <div class="topo-container">
+        <div class="titulo-grupo">
+          <div class="logo-icone" aria-hidden="true">
+            <img src="./img/icone-pessoa.png" alt="">
+          </div>
+          <div>
+            <h1>Cadastro de Alunos</h1>
+            <span class="subtitulo-topo">Gestão simplificada de matrículas e registros da academia</span>
+          </div>
+        </div>
+
+        <div class="topo-direita">
+          <div class="resumo-topo" aria-label="Resumo de alunos">
+            <span class="resumo-label">Total de Alunos</span>
+            <strong id="total-cadastros" class="resumo-valor">0</strong>
+          </div>
+
+          <div class="perfil-admin">
+            <span class="perfil-texto">Olá, <strong id="usuario-logado-nome">Administrador</strong></span>
+            <button type="button" id="botao-sair" class="botao-sair">Sair</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="conteudo">
+      <section class="cartao" aria-labelledby="titulo-formulario">
+        <div class="cabecalho-cartao">
+          <div>
+            <h2 id="titulo-formulario">Novo aluno</h2>
+            <p class="subtitulo-cartao">Preencha os dados básicos da matrícula e o questionário complementar.</p>
+          </div>
+        </div>
+
+        <!-- Navegação em Abas -->
+        <div class="abas" role="tablist" aria-label="Etapas do cadastro">
+          <button type="button" class="aba ativa" role="tab" aria-selected="true" data-aba="aba-pessoais">
+            1. Dados Pessoais
+          </button>
+          <button type="button" class="aba" role="tab" aria-selected="false" data-aba="aba-contato">
+            2. Contato e Endereço
+          </button>
+          <button type="button" class="aba" role="tab" aria-selected="false" data-aba="aba-questionario">
+            3. Questionário Complementar
+          </button>
+        </div>
+
+        <form id="form-pessoa" class="formulario" novalidate>
+          <input type="hidden" id="pessoa-id" name="id">
+
+          <!-- ABA 1: Dados Pessoais -->
+          <div id="aba-pessoais" class="painel-aba ativo" role="tabpanel">
+            <div class="grade">
+              <div class="campo">
+                <label for="nome">Nome completo *</label>
+                <input
+                  type="text"
+                  id="nome"
+                  name="nome"
+                  maxlength="120"
+                  placeholder="Ex.: Maria Silva Santos"
+                  autocomplete="name"
+                  aria-describedby="erro-nome"
+                  required
+                >
+                <p class="erro-campo" id="erro-nome" data-erro-de="nome" role="alert" hidden></p>
+              </div>
+
+              <div class="campo">
+                <label for="cpf">CPF *</label>
+                <input
+                  type="text"
+                  id="cpf"
+                  name="cpf"
+                  inputmode="numeric"
+                  maxlength="14"
+                  placeholder="000.000.000-00"
+                  autocomplete="off"
+                  aria-describedby="erro-cpf"
+                  required
+                >
+                <p class="erro-campo" id="erro-cpf" data-erro-de="cpf" role="alert" hidden></p>
+              </div>
+
+              <div class="campo">
+                <label for="nome_genitora">Nome da Mãe</label>
+                <input
+                  type="text"
+                  id="nome_genitora"
+                  name="nome_genitora"
+                  maxlength="120"
+                  placeholder="Nome completo da mãe (opcional)"
+                  autocomplete="off"
+                  aria-describedby="erro-nome_genitora"
+                >
+                <p class="erro-campo" id="erro-nome_genitora" data-erro-de="nome_genitora" role="alert" hidden></p>
+              </div>
+
+              <div class="campo">
+                <label for="data_nascimento">Data de nascimento</label>
+                <input
+                  type="text"
+                  id="data_nascimento"
+                  name="data_nascimento"
+                  inputmode="numeric"
+                  maxlength="10"
+                  placeholder="DD/MM/AAAA"
+                  autocomplete="bday"
+                  aria-describedby="erro-data_nascimento"
+                >
+                <p class="erro-campo" id="erro-data_nascimento" data-erro-de="data_nascimento" role="alert" hidden></p>
+              </div>
+
+              <div class="campo">
+                <label for="status">Status da Matrícula</label>
+                <select id="status" name="status">
+                  <option value="ativo" selected>Ativo</option>
+                  <option value="inativo">Inativo</option>
+                  <option value="bloqueado">Bloqueado</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- ABA 2: Contato e Endereço -->
+          <div id="aba-contato" class="painel-aba" role="tabpanel" hidden>
+            <div class="grade">
+              <div class="campo">
+                <label for="email">E-mail</label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  maxlength="120"
+                  placeholder="nome@email.com"
+                  autocomplete="email"
+                >
+                <p class="erro-campo" id="erro-email" data-erro-de="email" role="alert" hidden></p>
+              </div>
+
+              <div class="campo">
+                <label for="telefone">Telefone / WhatsApp</label>
+                <input
+                  type="tel"
+                  id="telefone"
+                  name="telefone"
+                  inputmode="numeric"
+                  maxlength="15"
+                  placeholder="(00) 00000-0000"
+                  autocomplete="tel"
+                >
+                <p class="erro-campo" id="erro-telefone" data-erro-de="telefone" role="alert" hidden></p>
+              </div>
+
+              <div class="campo">
+                <label for="cep">CEP</label>
+                <input
+                  type="text"
+                  id="cep"
+                  name="cep"
+                  inputmode="numeric"
+                  maxlength="9"
+                  placeholder="00000-000"
+                  autocomplete="postal-code"
+                >
+                <p class="erro-campo" id="erro-cep" data-erro-de="cep" role="alert" hidden></p>
+              </div>
+
+              <div class="campo">
+                <label for="endereco">Endereço (Rua, nº e bairro)</label>
+                <input
+                  type="text"
+                  id="endereco"
+                  name="endereco"
+                  maxlength="150"
+                  placeholder="Rua das Flores, 123 - Centro"
+                >
+              </div>
+
+              <div class="campo">
+                <label for="cidade_uf">Cidade / UF</label>
+                <input
+                  type="text"
+                  id="cidade_uf"
+                  name="cidade_uf"
+                  maxlength="80"
+                  placeholder="Goiânia - GO"
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- ABA 3: Questionário Complementar -->
+          <div id="aba-questionario" class="painel-aba" role="tabpanel" hidden>
+            <div class="grade">
+              <div class="campo">
+                <label for="escolaridade">Escolaridade</label>
+                <select id="escolaridade" name="escolaridade">
+                  <option value="">Selecione...</option>
+                  <option value="Fundamental">Ensino Fundamental</option>
+                  <option value="Medio">Ensino Médio</option>
+                  <option value="Superior">Ensino Superior</option>
+                  <option value="Pos-graduacao">Pós-graduação / Mestrado / Doutorado</option>
+                </select>
+              </div>
+
+              <div class="campo">
+                <label for="estado_civil">Estado civil</label>
+                <select id="estado_civil" name="estado_civil">
+                  <option value="">Selecione...</option>
+                  <option value="Solteiro(a)">Solteiro(a)</option>
+                  <option value="Casado(a)">Casado(a)</option>
+                  <option value="Divorciado(a)">Divorciado(a)</option>
+                  <option value="Viuvo(a)">Viúvo(a)</option>
+                  <option value="Uniao Estavel">União Estável</option>
+                </select>
+              </div>
+
+              <div class="campo">
+                <label for="profissao">Profissão / Ocupação</label>
+                <input
+                  type="text"
+                  id="profissao"
+                  name="profissao"
+                  maxlength="100"
+                  placeholder="Ex.: Analista de Sistemas"
+                >
+              </div>
+
+              <div class="campo">
+                <label for="como_conheceu">Como conheceu a academia?</label>
+                <select id="como_conheceu" name="como_conheceu">
+                  <option value="">Selecione...</option>
+                  <option value="Indicacao">Indicação</option>
+                  <option value="Redes Sociais">Redes Sociais</option>
+                  <option value="Pesquisa Google">Pesquisa na Internet</option>
+                  <option value="Outro">Outro</option>
+                </select>
+              </div>
+
+              <div class="campo campo-largo">
+                <label for="observacoes">Observações ou necessidades específicas</label>
+                <textarea
+                  id="observacoes"
+                  name="observacoes"
+                  rows="3"
+                  maxlength="400"
+                  placeholder="Informações adicionais relevantes sobre o aluno ou treino..."
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="acoes-formulario">
+            <button type="submit" id="botao-salvar" class="botao-primario">Cadastrar</button>
+            <button type="button" id="botao-limpar" class="botao-secundario">Limpar campos</button>
+            <button type="button" id="botao-cancelar" class="botao-secundario" hidden>Cancelar edição</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="cartao" aria-labelledby="titulo-listagem">
+        <div class="cabecalho-listagem">
+          <h2 id="titulo-listagem">Alunos cadastrados</h2>
+
+          <div class="filtros-listagem">
+            <input
+              type="search"
+              id="busca-pessoa"
+              class="campo-busca"
+              placeholder="Buscar aluno por nome ou CPF..."
+              aria-label="Buscar aluno cadastrado"
+            >
+            <select id="filtro-status" class="select-filtro" aria-label="Filtrar por status">
+              <option value="todos">Todos os status</option>
+              <option value="ativo">Matrícula Ativa</option>
+              <option value="inativo">Matrícula Inativa</option>
+              <option value="bloqueado">Matrícula Bloqueada</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tabela-rolagem">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Nome</th>
+                <th scope="col">CPF</th>
+                <th scope="col">Nome da Mãe</th>
+                <th scope="col">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="corpo-tabela"></tbody>
+          </table>
+        </div>
+
+        <p id="estado-vazio" class="estado-vazio" hidden>
+          Nenhum aluno cadastrado ainda. Use o formulário acima para começar.
+        </p>
+        <p id="contador" class="contador"></p>
+      </section>
+    </main>
+
+    <footer class="rodape">
+      Projeto didático: os dados informados aqui não devem ser usados em ambiente real.
+    </footer>
+  </div>
+
+  <!-- Modal para visualizar ficha completa -->
+  <dialog id="modal-detalhes" class="modal">
+    <div class="modal-conteudo">
+      <div class="modal-topo">
+        <h3 id="modal-titulo">Ficha Completa</h3>
+        <button type="button" id="fechar-modal" class="botao-fechar" aria-label="Fechar modal">&times;</button>
+      </div>
+      <div id="modal-corpo" class="modal-corpo"></div>
+    </div>
+  </dialog>
+
+  <!-- Seletor Flutuante de Tema (Claro / Escuro) no Canto Inferior Direito -->
+  <button
+    type="button"
+    id="botao-tema"
+    class="seletor-tema"
+    aria-label="Alternar entre modo claro e escuro"
+    title="Alternar tema"
+  >
+    <span class="tema-icone tema-icone--sol" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+      </svg>
+    </span>
+    <span class="tema-trilho">
+      <span class="tema-bolinha"></span>
+    </span>
+    <span class="tema-icone tema-icone--lua" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+      </svg>
+    </span>
+  </button>
+
+  <script type="module" src="./js/app.js?v=13"></script>
+</body>
+</html>
